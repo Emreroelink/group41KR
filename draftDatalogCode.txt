@@ -43,9 +43,9 @@ chord(?Root,?Type) :-
 
 % notes of a chord; if the chord exists (some chords don't exist because we did not define all notes) then this
 % rule gives the notes that belong to the chord; e.g. A Minor Chord contains A, C and E with root A
-chordNote1(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I1,?Note).
-chordNote2(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I2,?Note).
-chordNote3(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I3,?Note).
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I1,?Note).
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I2,?Note).
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I3,?Note).
 
 % the root of a chord
 hasRoot(?Root, ?Type) :- chord(?Root, ?Type).
@@ -109,13 +109,13 @@ differentFunctions(?Root,?Type) :-
     chordInKey(?Root,?Type,?Tonic2,?KeyType2,?Function2), ?Function1 != ?Function2.
 
 
-
-
 % queries for the competency questions
 % CQ1: notes of a specific chord (e.g. notes of a C Major chord)
-cq1(?Note1, ?Note2, ?Note3) :- chordNote1(C, MajorChord, ?Note1), chordNote2(C, MajorChord, ?Note2), chordNote3(C, MajorChord, ?Note3).
+cq1(?Note) :- chordNote(C, MajorChord, ?Note).
 
-% CQ2: type of chord when given set of notes
+% CQ2: type of chord when given set of notes (e.g. which chord belongs to notes C, E, G)
+cq2(?Root,?Type) :-
+    chordNote(?Root,?Type,C), chordNote(?Root,?Type,E), chordNote(?Root,?Type,G) .
 
 % CQ3: interval between two notes (e.g. C and G)
 cq3(?Interval) :- intervalBetween(C, G, ?Interval).
@@ -125,6 +125,9 @@ cq4(?Root,?Type) :- diatonic(?Root,?Type,G,MajorKey).
 
 % CQ5: in which keys does a given chord occur (e.g. keys where a C Major in occurs)
 cq5(?Tonic,?KeyType) :- diatonic(C,MajorChord,?Tonic,?KeyType).
+
+% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
+cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
 
 % CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
 cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
