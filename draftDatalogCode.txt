@@ -39,7 +39,7 @@ chordType(?Type) :- chordTypeInterval(?Type,?I1,?I2,?I3).
 % two other notes besides the root note belong in the chord
 chord(?Root,?Type) :- 
     note(?Root, ?RootPitch), chordTypeInterval(?Type, ?I1, ?I2, ?I3),
-    noteAbove(?Root, ?I1, ?Note1), noteAbove(?Root, ?I1, ?Note2), noteAbove(?Root, ?I3, ?Note3).
+    noteAbove(?Root, ?I1, ?Note1), noteAbove(?Root, ?I2, ?Note2), noteAbove(?Root, ?I3, ?Note3).
 
 % notes of a chord; if the chord exists (some chords don't exist because we did not define all notes) then this
 % rule gives the notes that belong to the chord; e.g. A Minor Chord contains A, C and E with root A
