@@ -94,7 +94,11 @@ diatonic(?Root,?Type,?Tonic,?KeyType)    :- chord(?Root,?Type), key(?Tonic,?KeyT
 % chord in key: the root is on degree x of the key and that degree has function x
 % e.g. A Minor chord has the function tonic in the A Minor key
 chordInKey(?Root,?Type,?Tonic,?KeyType,?Function) :-
-    diatonic(?Root,?Type,?Tonic,?KeyType), degree(?Tonic,?KeyType,?Degree,?Root), functionOfDegree(?Degree,?Function) .
+    diatonic(?Root,?Type,?Tonic,?KeyType), degree(?Tonic,?KeyType,?Degree,?Root), functionOfDegree(?Degree,?Function).
+
+% existential rule: we use it to create one ChordInKey object per derived chordInKey fact, which corresponds to the ChordInKey individuals that have to be asserted manually in OWL
+chordInKeyObject(!Id,?Root,?Type,?Tonic,?KeyType) :-
+    chordInKey(?Root,?Type,?Tonic,?KeyType,?Function) .
 
 % mirror off the OWL defined classes
 tonicChord(?Root,?Type,?Tonic,?KeyType)       :- chordInKey(?Root,?Type,?Tonic,?KeyType,Tonic).
@@ -124,6 +128,9 @@ cq4(?Root,?Type) :- diatonic(?Root,?Type,G,MajorKey).
 
 % CQ5: in which keys does a given chord occur (e.g. keys where a C Major in occurs)
 cq5(?Tonic,?KeyType) :- diatonic(C,MajorChord,?Tonic,?KeyType).
+
+% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
+cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
 
 % CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
 cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
