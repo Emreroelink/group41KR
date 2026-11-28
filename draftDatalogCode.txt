@@ -31,11 +31,10 @@ functionOfDegree(Fifth, Dominant).
 
 % chords
 % type = Major, Minor or Diminished
-% root = the root note of the chord (0-11)
 % I = interval
 chordType(?Type) :- chordTypeInterval(?Type,?I1,?I2,?I3).
 
-% a chord (triad0 is made up of three notes (the root and two other notes). The type determines which 
+% a chord (triad) is made up of three notes (the root and two other notes). The type determines which 
 % two other notes besides the root note belong in the chord
 chord(?Root,?Type) :- 
     note(?Root, ?RootPitch), chordTypeInterval(?Type, ?I1, ?I2, ?I3),
@@ -87,13 +86,13 @@ hasRelativeKey(?Tonic1,?KeyType1,?Tonic2,?KeyType2) :-
 % diatonic chords
 % diatonic: no chordnote falls outside the key
 % e.g. not diatonic: B diminished chord is not within the D minor key
-% e.g. diatonic: A major chord is within the A minor key
+% e.g. diatonic: A mminor chord is within the A minor key
 notDiatonic(?Root,?Type,?Tonic,?KeyType) :- chordNote(?Root,?Type,?Note), key(?Tonic,?KeyType), ~keyNote(?Tonic,?KeyType,?Note) .
 diatonic(?Root,?Type,?Tonic,?KeyType)    :- chord(?Root,?Type), key(?Tonic,?KeyType), ~notDiatonic(?Root,?Type,?Tonic,?KeyType) .
 
 % functions
 % chord in key: the root is on degree x of the key and that degree has function x
-% e.g. A Major chord has the function tonic in the A Minor key
+% e.g. A Minor chord has the function tonic in the A Minor key
 chordInKey(?Root,?Type,?Tonic,?KeyType,?Function) :-
     diatonic(?Root,?Type,?Tonic,?KeyType), degree(?Tonic,?KeyType,?Degree,?Root), functionOfDegree(?Degree,?Function) .
 
@@ -125,9 +124,6 @@ cq4(?Root,?Type) :- diatonic(?Root,?Type,G,MajorKey).
 
 % CQ5: in which keys does a given chord occur (e.g. keys where a C Major in occurs)
 cq5(?Tonic,?KeyType) :- diatonic(C,MajorChord,?Tonic,?KeyType).
-
-% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
-cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
 
 % CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
 cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
