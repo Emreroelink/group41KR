@@ -132,5 +132,4 @@ cq5(?Tonic,?KeyType) :- diatonic(C,MajorChord,?Tonic,?KeyType).
 % CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
 cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
 
-% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
-cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
+% CQ7: Whi
