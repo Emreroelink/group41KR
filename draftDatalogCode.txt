@@ -1,0 +1,136 @@
+% notes: note(Name, Pitch)
+note(C, 0).  note(D, 2).  note(E, 4).  note(F, 5).  note(Fsharp, 6).
+note(G, 7).  note(A, 9).  note(Bflat, 10). note(B, 11).
+
+% intervals: interval(Name, Semitones)
+interval(PerfectUnison, 0).  interval(MinorSecond, 1).  interval(MajorSecond, 2).
+interval(MinorThird, 3).     interval(MajorThird, 4).   interval(PerfectFourth, 5).
+interval(Tritone, 6).        interval(PerfectFifth, 7). interval(MinorSixth, 8).
+interval(MajorSixth, 9).     interval(MinorSeventh, 10). interval(MajorSeventh, 11).
+interval(PerfectOctave, 12).
+
+% noteAbove(Root, Interval, Note): the note you get when you add the interval to the root
+noteAbove(?Root,?Interval,?Note) :-
+    note(?Root,?Pitch), interval(?Interval,?Semitones),
+    ?Sum = ?Pitch + ?Semitones, ?Target = REM(?Sum, 12),
+    note(?Note,?Target).
+
+% chord types: chordTypeInterval(Type, the three intervals above the root)
+chordTypeInterval(MajorChord, PerfectUnison, MajorThird, PerfectFifth).
+chordTypeInterval(MinorChord, PerfectUnison, MinorThird, PerfectFifth).
+chordTypeInterval(DiminishedChord, PerfectUnison, MinorThird, Tritone).
+
+% key types: keyType(Type, the seven intervals above the tonic)
+keyType(MajorKey, PerfectUnison, MajorSecond, MajorThird, PerfectFourth, PerfectFifth, MajorSixth, MajorSeventh).
+keyType(MinorKey, PerfectUnison, MajorSecond, MinorThird, PerfectFourth, PerfectFifth, MinorSixth, MinorSeventh).
+
+% harmonic functions per degree
+functionOfDegree(First, Tonic).
+functionOfDegree(Fourth, Subdominant).
+functionOfDegree(Fifth, Dominant).
+
+% chords
+% type = Major, Minor or Diminished
+% I = interval
+chordType(?Type) :- chordTypeInterval(?Type,?I1,?I2,?I3).
+
+% a chord (triad) is made up of three notes (the root and two other notes). The type determines which 
+% two other notes besides the root note belong in the chord
+chord(?Root,?Type) :- 
+    note(?Root, ?RootPitch), chordTypeInterval(?Type, ?I1, ?I2, ?I3),
+    noteAbove(?Root, ?I1, ?Note1), noteAbove(?Root, ?I2, ?Note2), noteAbove(?Root, ?I3, ?Note3).
+
+% notes of a chord; if the chord exists (some chords don't exist because we did not define all notes) then this
+% rule gives the notes that belong to the chord; e.g. A Minor Chord contains A, C and E with root A
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I1,?Note).
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I2,?Note).
+chordNote(?Root,?Type,?Note) :- chord(?Root,?Type), chordTypeInterval(?Type,?I1,?I2,?I3), noteAbove(?Root,?I3,?Note).
+
+% the root of a chord
+hasRoot(?Root, ?Type) :- chord(?Root, ?Type).
+
+% the intervals between two notes
+intervalBetween(?FromNote,?ToNote,?Interval) :- noteAbove(?FromNote,?Interval,?ToNote).
+
+% keys (only exists when all the seven notes exist)
+key(?Tonic,?KeyType) :-
+    note(?Tonic,?TonicPitch), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7),
+    noteAbove(?Tonic,?I1,?Note1), noteAbove(?Tonic,?I2,?Note2), noteAbove(?Tonic,?I3,?Note3),
+    noteAbove(?Tonic,?I4,?Note4), noteAbove(?Tonic,?I5,?Note5), noteAbove(?Tonic,?I6,?Note6),
+    noteAbove(?Tonic,?I7,?Note7).
+
+% degree: which note corresponds to which step (degree) of a key
+% e.g. in an A Minor Key, A is the tonic (first degree, --> explain further)
+degree(?Tonic,?KeyType,First,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I1,?Note) .
+degree(?Tonic,?KeyType,Second,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I2,?Note) .
+degree(?Tonic,?KeyType,Third,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I3,?Note) .
+degree(?Tonic,?KeyType,Fourth,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I4,?Note) .
+degree(?Tonic,?KeyType,Fifth,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I5,?Note) .
+degree(?Tonic,?KeyType,Sixth,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I6,?Note) .
+degree(?Tonic,?KeyType,Seventh,?Note) :- key(?Tonic,?KeyType), keyType(?KeyType,?I1,?I2,?I3,?I4,?I5,?I6,?I7), noteAbove(?Tonic,?I7,?Note) .
+
+% notes of a key
+keyNote(?Tonic,?KeyType,?Note) :- degree(?Tonic,?KeyType,?Degree,?Note).
+
+% determines what the tonic is of a key
+hasTonic(?Tonic,?KeyType,?Tonic) :- key(?Tonic,?KeyType).
+
+% relative keys: two different keys with exaxtly the same notes
+keyNoteMissing(?Tonic1,?KeyType1,?Tonic2,?KeyType2) :-
+    keyNote(?Tonic1,?KeyType1,?Note), key(?Tonic2,?KeyType2), ~keyNote(?Tonic2,?KeyType2,?Note).
+hasRelativeKey(?Tonic1,?KeyType1,?Tonic2,?KeyType2) :-
+    key(?Tonic1,?KeyType1), key(?Tonic2,?KeyType2), ?Tonic1 != ?Tonic2,
+    ~keyNoteMissing(?Tonic1,?KeyType1,?Tonic2,?KeyType2).
+
+
+% diatonic chords
+% diatonic: no chordnote falls outside the key
+% e.g. not diatonic: B diminished chord is not within the D minor key
+% e.g. diatonic: A mminor chord is within the A minor key
+notDiatonic(?Root,?Type,?Tonic,?KeyType) :- chordNote(?Root,?Type,?Note), key(?Tonic,?KeyType), ~keyNote(?Tonic,?KeyType,?Note) .
+diatonic(?Root,?Type,?Tonic,?KeyType)    :- chord(?Root,?Type), key(?Tonic,?KeyType), ~notDiatonic(?Root,?Type,?Tonic,?KeyType) .
+
+% functions
+% chord in key: the root is on degree x of the key and that degree has function x
+% e.g. A Minor chord has the function tonic in the A Minor key
+chordInKey(?Root,?Type,?Tonic,?KeyType,?Function) :-
+    diatonic(?Root,?Type,?Tonic,?KeyType), degree(?Tonic,?KeyType,?Degree,?Root), functionOfDegree(?Degree,?Function).
+
+% existential rule: we use it to create one ChordInKey object per derived chordInKey fact, which corresponds to the ChordInKey individuals that have to be asserted manually in OWL
+chordInKeyObject(!Id,?Root,?Type,?Tonic,?KeyType) :-
+    chordInKey(?Root,?Type,?Tonic,?KeyType,?Function) .
+
+% mirror off the OWL defined classes
+tonicChord(?Root,?Type,?Tonic,?KeyType)       :- chordInKey(?Root,?Type,?Tonic,?KeyType,Tonic).
+subdominantChord(?Root,?Type,?Tonic,?KeyType) :- chordInKey(?Root,?Type,?Tonic,?KeyType,Subdominant).
+dominantChord(?Root,?Type,?Tonic,?KeyType)    :- chordInKey(?Root,?Type,?Tonic,?KeyType,Dominant).
+
+
+% chords with different functions in different keys (CQ11)
+differentFunctions(?Root,?Type) :-
+    chordInKey(?Root,?Type,?Tonic1,?KeyType1,?Function1),
+    chordInKey(?Root,?Type,?Tonic2,?KeyType2,?Function2), ?Function1 != ?Function2.
+
+
+% queries for the competency questions
+% CQ1: notes of a specific chord (e.g. notes of a C Major chord)
+cq1(?Note) :- chordNote(C, MajorChord, ?Note).
+
+% CQ2: type of chord when given set of notes (e.g. which chord belongs to notes C, E, G)
+cq2(?Root,?Type) :-
+    chordNote(?Root,?Type,C), chordNote(?Root,?Type,E), chordNote(?Root,?Type,G) .
+
+% CQ3: interval between two notes (e.g. C and G)
+cq3(?Interval) :- intervalBetween(C, G, ?Interval).
+
+% CQ4: which chords belong to a given key (e.g. chords in G Major key)
+cq4(?Root,?Type) :- diatonic(?Root,?Type,G,MajorKey).
+
+% CQ5: in which keys does a given chord occur (e.g. keys where a C Major in occurs)
+cq5(?Tonic,?KeyType) :- diatonic(C,MajorChord,?Tonic,?KeyType).
+
+% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
+cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
+
+% CQ6: function of specific chord in a specific key (e.g. function of a C Major in a G Major)
+cq6(?Function) :- chordInKey(C, MajorChord, G, MajorKey, ?Function).
