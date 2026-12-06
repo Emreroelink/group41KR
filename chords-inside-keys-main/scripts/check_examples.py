@@ -52,7 +52,7 @@ def main():
     queries = {
         "CQ2, exact C-E-G set": """
             SELECT DISTINCT ?chord WHERE {
-              ?chord a :Triad ; :hasNote :C, :E, :G .
+              ?chord a :Chord ; :hasNote :C, :E, :G .
               FILTER NOT EXISTS {
                 ?chord :hasNote ?other . FILTER (?other NOT IN (:C, :E, :G))
               }
@@ -86,10 +86,16 @@ def main():
         results[label] = {tuple(short(v) for v in row) for row in rows}
         print(label + ":", sorted(results[label]))
     assert results["CQ2, exact C-E-G set"] == {("CMajorChord",)}
-    assert results["CQ6 and CQ11"] == {("CMajorKey", "Tonic"), ("GMajorKey", "Subdominant")}
+    assert results["CQ6 and CQ11"] == {
+        ("CMajorKey", "Tonic"), ("FMajorKey", "Dominant"), ("GMajorKey", "Subdominant"),
+    }
     assert results["CQ10, dominant of C major"] == {("GMajorChord",)}
-    assert results["CQ8 and CQ12, equal note sets"] == {("AMinorKey", "CMajorKey")}
-    assert results["CQ13, chords with C"] == {("AMinorChord",), ("CMajorChord",), ("FMajorChord",)}
+    assert results["CQ8 and CQ12, equal note sets"] == {
+        ("AMinorKey", "CMajorKey"), ("DMinorKey", "FMajorKey"), ("EMinorKey", "GMajorKey"),
+    }
+    assert results["CQ13, chords with C"] == {
+        ("AMinorChord",), ("CMajorChord",), ("FMajorChord",), ("FsharpDiminishedChord",),
+    }
     print("The query answers above use only the examples entered so far.")
     print("Full DL consistency and the remaining questions still need review in Protege.")
 
